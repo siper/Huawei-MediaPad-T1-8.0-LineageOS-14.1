@@ -14,6 +14,7 @@ The project also contains a verified bootloader unlock guide using EDL/TestPoint
 | Keystore | works (modem partition mounted at `/firmware`, `ro.hardware.keystore=default`) |
 | Wi-Fi | works (Huawei Prima 3.2.3.172 + WCNSS, stock configs and NV) |
 | Audio | works (`msm8x10-snd-card`, speaker verified by playing a speech WAV) |
+| Charging LED | works: red while charging, green when full, off when unplugged (`gpio-leds` + `hw-led`) |
 | Camera | partial: daemon and HAL load, but the `hi542` sensor driver and an `mt9v113` fix are still needed |
 | Modem / cellular | works: EFS/`rmt_storage` fixed, Huawei QMI services `oeminfo_server`/`rmt_oeminfo`/`libqmi_oem_main` and `ATFWD-daemon` added; SIM is reported absent, baseband version `203050`; a SIM is required for calls/data |
 | ACDB calibrations | warnings remain in logcat and do not affect audio playback |

@@ -20,6 +20,7 @@ All device-specific paths, the product name and properties are renamed to `hws87
 - `/data`, `/cache` (ext4), USB ADB, Hardware Keystore.
 - Wi-Fi: Huawei Prima 3.2.3.172 + Huawei WCNSS + Huawei `WCNSS_cfg.dat` / `WCNSS_qcom_cfg.ini` / NV; `wlan.ko` loaded through the framework, stock `wcnss-service` initialization.
 - Audio: `msm8x10-snd-card`, output through `speaker`, verified by playing a speech WAV.
+- Charging LED: red while charging, green when full, off when unplugged (`gpio-leds` + `hw-led`).
 - Camera: `mm-qcamera-daemon` and `camera.vendor.msm8610.so` no longer crash and the HAL loads; kernel sensor drivers are still incomplete.
 - Modem: EFS/`rmt_storage` fixed, Huawei QMI/OEMINFO/ATFWD services added; the modem loads and stays stable without watchdog resets, SIM is reported absent (`CARDSTATE_ABSENT`), baseband version `203050`; a SIM is required for calls/data.
 
@@ -30,7 +31,7 @@ All device-specific paths, the product name and properties are renamed to `hws87
 - `device/huawei/hws8701`, `device/huawei/msm8610-common`, `vendor/huawei/hws8701`, `vendor/huawei/msm8610-common`.
 - `BoardConfigCommon.mk`: `WITHOUT_CHECK_API := true`, `KERNEL_HAS_FINIT_MODULE := false`, `WIFI_DRIVER_MODULE_PATH := /system/lib/modules/wlan.ko`, `log_buf_len=4M`.
 - `fstab.qcom`: fixed `/dev/block/platform/msm_sdcc.1/by-name/data` path.
-- `init.qcom.rc`: mounts the modem partition at `/firmware`, prepares `/data/misc/wifi`, `wlan.driver.config`, `wlan.driver.ath=0`, starts `wcnss-service`; `LD_SHIM_LIBS` with `libshim_camera.so` for `/system/lib/hw/camera.vendor.msm8610.so`.
+- `init.qcom.rc`: mounts the modem partition at `/firmware`, prepares `/data/misc/wifi`, `wlan.driver.config`, `wlan.driver.ath=0`, starts `wcnss-service` and `hw-led`; `LD_SHIM_LIBS` with `libshim_camera.so` for `/system/lib/hw/camera.vendor.msm8610.so`.
 - `device.mk`: `persist.sys.usb.config=adb`, `ro.adb.secure=0`, `ro.hardware.keystore=default`.
 
 ### Kernel (`/build/src/kernel_otus`)
@@ -41,7 +42,7 @@ All device-specific paths, the product name and properties are renamed to `hws87
 - Audio: DTS `qti,msm-pcm-dsp` / `qti,msm-pcm-low-latency`, added `qcom,msm-compress-dsp` and DAI `msm-dai-q6-incall-music-2-rx` (`0x8002`); removed duplicate `ADC1/2/3 Volume` controls in `msm8x10-wcd.c`; disabled `CONFIG_SND_SOC_TPA6165A2`.
 - Audio info: ported `sound/hw_audio_info.c`, enabled `CONFIG_HUAWEI_AUDIO_INFO`; `/sys/bus/platform/drivers/hw_audio_info/hw_audio_info/product_identifier` returns `y530-u00`.
 - Camera: added Huawei-compatible strings for `s5k4e1`/`ov5648`, updated `mt9v113` power sequences; the `hi542` driver is absent.
-- Modem: the `qcom,mss@fc880000` node is enabled in the release boot v45; clean boot was verified: `rmt_storage`, `oeminfo_server`, `rmt_oeminfo`, `libqmi_oem_main` and `ATFWD-daemon` start from init, baseband `203050`, SIM `ABSENT`, no watchdog resets.
+- Modem: the `qcom,mss@fc880000` node is enabled in the release boot v46; clean boot was verified: `rmt_storage`, `oeminfo_server`, `rmt_oeminfo`, `libqmi_oem_main` and `ATFWD-daemon` start from init, baseband `203050`, SIM `ABSENT`, no watchdog resets.
 
 ### Audio calibrations
 
@@ -84,8 +85,8 @@ The kernel source is linked as:
 Use an old fastboot (platform-tools ~r21): modern fastboot hangs on flash. The rescue recovery is `recovery_hws8701_twrp.img`.
 
 ```bash
-fastboot flash system system_hws8701_lineage14.1_v9.img
-fastboot flash boot boot_hws8701_lineage14.1_v45.img
+fastboot flash system system_hws8701_lineage14.1_v10.img
+fastboot flash boot boot_hws8701_lineage14.1_v46.img
 ```
 
 If `data`/`cache` cannot be formatted from fastboot, format them in TWRP (`mke2fs`).
@@ -94,8 +95,8 @@ If `data`/`cache` cannot be formatted from fastboot, format them in TWRP (`mke2f
 
 | File | Purpose |
 |---|---|
-| `boot_hws8701_lineage14.1_v45.img` | Current boot: audio, Wi-Fi, display, `hw_audio_info`, camera compatibles, modem enabled, QMI/OEMINFO/ATFWD services started from init |
-| `system_hws8701_lineage14.1_v9.img` | Current system: ACDB, Wi-Fi, patched `rmt_storage`, QMI/OEMINFO/ATFWD services, camera HAL/shim |
+| `boot_hws8701_lineage14.1_v46.img` | Current boot: audio, Wi-Fi, display, `hw_audio_info`, camera compatibles, modem enabled, QMI/OEMINFO/ATFWD services started from init |
+| `system_hws8701_lineage14.1_v10.img` | Current system: ACDB, Wi-Fi, patched `rmt_storage`, QMI/OEMINFO/ATFWD services, camera HAL/shim |
 | `recovery_hws8701_twrp.img` | TWRP rescue recovery |
 
 ## Known limitations

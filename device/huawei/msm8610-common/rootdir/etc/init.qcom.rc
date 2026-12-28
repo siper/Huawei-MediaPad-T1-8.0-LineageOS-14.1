@@ -510,6 +510,11 @@ service rmt_storage /system/bin/rmt_storage
     class core
     user root
 
+service hw-led /system/bin/sh /system/bin/hw-led.sh
+    class late_start
+    user root
+    group root system
+
 service oeminfo_server /system/bin/oeminfo_server
     class core
     user root
